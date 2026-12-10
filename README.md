@@ -115,7 +115,7 @@ Event level counts a fault as caught if any alarm overlaps it; point level score
 
 ### 3. LSTM vs. Isolation Forest on NASA SMAP
 
-5 SMAP channels (P-1, S-1, E-1, E-2, E-3), 10 epochs, CPU on a TACC VM. 8 labeled anomalies in total.
+5 SMAP channels and 3 MSL channels (P-1, S-1, E-1, E-2, E-3), 10 epochs, CPU on a TACC VM. 8 labeled anomalies in total.
 
 | Model | Level | TP | FP | FN | Precision | Recall | F1 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -123,6 +123,18 @@ Event level counts a fault as caught if any alarm overlaps it; point level score
 | Isolation Forest | event | 7 | 19 | 1 | 0.269 | 0.875 | 0.412 |
 | LSTM | point | 319 | 13 | 5999 | 0.961 | 0.050 | 0.096 |
 | Isolation Forest | point | 1507 | 6737 | 4811 | 0.183 | 0.239 | 0.207 |
+
+**MSL:** 3 channels (M-6, M-1, M-2), 3 labeled anomalies, 10 epochs.
+
+| Model | Level | TP | FP | FN | Precision | Recall | F1 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| LSTM | event | 1 | 0 | 2 | 1.000 | 0.333 | 0.500 |
+| Isolation Forest | event | 1 | 3 | 2 | 0.250 | 0.333 | 0.286 |
+| LSTM | point | 148 | 18 | 2315 | 0.892 | 0.060 | 0.113 |
+| Isolation Forest | point | 739 | 63 | 1724 | 0.921 | 0.300 | 0.453 |
+
+**Both spacecraft (8 channels, 11 anomalies), event level:** LSTM F1 0.556 (5 caught, 2 false alarms),
+Isolation Forest F1 0.390 (8 caught, 22 false alarms).
 
 - The LSTM has the higher event-level F1 (0.571 vs 0.412): 2 false alarms against Isolation Forest's 19.
 - Isolation Forest catches more anomalies (7 of 8 vs 4 of 8), at the cost of many false alarms.

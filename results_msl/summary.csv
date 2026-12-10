@@ -1,0 +1,9 @@
+group,model,level,tp,fp,fn,precision,recall,f1
+all,lstm,event,1,0,2,1.0,0.333,0.5
+all,lstm,point,148,18,2315,0.892,0.06,0.113
+all,iforest,event,1,3,2,0.25,0.333,0.286
+all,iforest,point,739,63,1724,0.921,0.3,0.453
+MSL,lstm,event,1,0,2,1.0,0.333,0.5
+MSL,lstm,point,148,18,2315,0.892,0.06,0.113
+MSL,iforest,event,1,3,2,0.25,0.333,0.286
+MSL,iforest,point,739,63,1724,0.921,0.3,0.453

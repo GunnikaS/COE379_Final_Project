@@ -1,0 +1,77 @@
+[
+ {
+  "chan_id": "M-6",
+  "spacecraft": "MSL",
+  "n_true_events": 1,
+  "lstm_ev": [
+   1,
+   0,
+   0
+  ],
+  "lstm_pt": [
+   148,
+   18,
+   33
+  ],
+  "iforest_ev": [
+   0,
+   0,
+   1
+  ],
+  "iforest_pt": [
+   0,
+   0,
+   181
+  ]
+ },
+ {
+  "chan_id": "M-1",
+  "spacecraft": "MSL",
+  "n_true_events": 1,
+  "lstm_ev": [
+   0,
+   0,
+   1
+  ],
+  "lstm_pt": [
+   0,
+   0,
+   1141
+  ],
+  "iforest_ev": [
+   0,
+   0,
+   1
+  ],
+  "iforest_pt": [
+   0,
+   0,
+   1141
+  ]
+ },
+ {
+  "chan_id": "M-2",
+  "spacecraft": "MSL",
+  "n_true_events": 1,
+  "lstm_ev": [
+   0,
+   0,
+   1
+  ],
+  "lstm_pt": [
+   0,
+   0,
+   1141
+  ],
+  "iforest_ev": [
+   1,
+   3,
+   0
+  ],
+  "iforest_pt": [
+   739,
+   63,
+   402
+  ]
+ }
+]
