@@ -113,24 +113,29 @@ Event level counts a fault as caught if any alarm overlaps it; point level score
 
 ![Close-up of Lean overrides during a voltage sag](results/safety_zoom.png)
 
-### 3. LSTM vs. Isolation Forest on NASA SMAP and MSL
+### 3. LSTM vs. Isolation Forest on NASA SMAP
 
-[N] SMAP and [N] MSL channels, [N] epochs, CPU on a TACC VM.
+5 SMAP channels (P-1, S-1, E-1, E-2, E-3), 10 epochs, CPU on a TACC VM. 8 labeled anomalies in total.
 
-| Spacecraft | Model | Level | TP | FP | FN | Precision | Recall | F1 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| SMAP | LSTM | event | | | | | | |
-| SMAP | Isolation Forest | event | | | | | | |
-| MSL | LSTM | event | | | | | | |
-| MSL | Isolation Forest | event | | | | | | |
+| Model | Level | TP | FP | FN | Precision | Recall | F1 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| LSTM | event | 4 | 2 | 4 | 0.667 | 0.500 | 0.571 |
+| Isolation Forest | event | 7 | 19 | 1 | 0.269 | 0.875 | 0.412 |
+| LSTM | point | 319 | 13 | 5999 | 0.961 | 0.050 | 0.096 |
+| Isolation Forest | point | 1507 | 6737 | 4811 | 0.183 | 0.239 | 0.207 |
 
-[One or two sentences: which model did better, and by how much.]
+- The LSTM has the higher event-level F1 (0.571 vs 0.412): 2 false alarms against Isolation Forest's 19.
+- Isolation Forest catches more anomalies (7 of 8 vs 4 of 8), at the cost of many false alarms.
+- The LSTM missed all 3 anomalies on P-1, which NASA labels as contextual anomalies.
+- LSTM point-level recall is low because pruning keeps only the strongest part of each flagged stretch.
+  Event level is the main comparison, as in Hundman et al. (2018).
+- 5 channels and 10 epochs is a small run; the original paper trains on all channels for longer.
 
-![Example channel: telemetry, true anomaly, LSTM error and flags](results/[CHANNEL].png)
+![E-2: telemetry, true anomaly, LSTM error and flags](results/E-2.png)
 
 ### 4. Summary
 
-- [Takeaway on the LSTM vs. the baseline]
+- The LSTM had the best event-level F1 (0.571 vs 0.412), mainly from far fewer false alarms
 - The Lean layer added detections without adding false alarms, and its guarantees hold for every state.
 - Limitations: simulated power data, assumed voltage floors, few NASA channels, and rules that cover voltage only.
 
