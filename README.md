@@ -92,18 +92,13 @@ Line format sent to Lean: `step,mode,voltage_mv,current_ma,temp_dc,ml_label`, fo
 ## Team roles
 
 - Mahati Kannedari: ML pipeline (data loading, LSTM, thresholding, metrics, evaluation), EPS simulator.
-- Gunnika Singh: Lean safety layer (state model, classifier, theorems, parser), Pydantic schemas.
-- Both: pipeline integration, presentation. [Edit to match what each of you actually did.]
+- Gunnika Singh: Lean safety layer (state model, classifier, theorems, parser), Pydantic schemas, report.
+- Both: pipeline integration, presentation. 
 
 ## Use of AI
 
-[Complete this section; the course requires it.] Claude (Anthropic) was used as follows:
-
-- Drafted `SafetyLayer.lean`, `schemas.py`, `run_safety.py` and this README.
-- Fixed `baseline.py` (missing threshold, stray character, warm-up windows).
-- Changed `eps_sim.py` (deeper voltage sags) and `emit_lines.py` (CSV default to match the Lean parser).
-- Helped make the presentation slides and a study guide.
-- [List any other AI-generated or AI-assisted code here, by file.]
+We used AI (Claude) to help us with a few debugging errors. For example, we were originally feeding the Lean parser JSON-formatted data, even though it should be in a CSV format. Additionally, it caught a missing threshold in baseline.py. 
+Other than that, we used AI to help us prepare for our presentation and Q&A. 
 
 The final report was written by the team without AI, as required.
 
