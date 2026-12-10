@@ -61,8 +61,8 @@ no errors means every theorem is accepted, and the `#eval` checks print normal, 
 **1. ML evaluation on NASA data (LSTM vs Isolation Forest)**
 
 ```bash
-python run_eval.py --data-dir data/data --spacecraft SMAP --max-channels 5 --epochs 10 --plot
-python run_eval.py --data-dir data/data --spacecraft MSL  --max-channels 5 --epochs 10 --plot --out results_msl
+python run_eval.py --spacecraft SMAP --max-channels 5 --epochs 10 --plot
+python run_eval.py --spacecraft MSL  --max-channels 5 --epochs 10 --plot --out results_msl
 ```
 
 **2. Full pipeline with the Lean safety layer**
@@ -77,9 +77,20 @@ Line format sent to Lean: `step,mode,voltage_mv,current_ma,temp_dc,ml_label`, fo
 
 ## Results
 
-## Results
+### 1. Formal verification
 
-### Safety layer on simulated EPS data
+`lean SafetyLayer.lean` completes with no errors, so Lean accepts all four theorems:
+
+| Theorem | Property |
+| --- | --- |
+| `low_voltage_flagged` | Voltage below the floor for the current mode is always labeled anomalous |
+| `keeps_ml_alarm` | An ML alarm is never dropped |
+| `one_label` | Every state gets exactly one label |
+| `classify_correct` | `classify` returns normal exactly when the state meets the specification `SafeState` |
+
+The `#eval` checks print normal, anomalous, normal, anomalous for the four example lines, as expected.
+
+### 2. Safety layer on simulated EPS data
 
 Simulated run: seed 1, 5,700 steps (10 s each), 6 injected faults (3 voltage sags, 3 current spikes).
 Lean answered all 5,700 lines and overrode the ML label on 50 steps.
@@ -91,10 +102,37 @@ Lean answered all 5,700 lines and overrode the ML label on 50 steps.
 | LSTM + Lean | event | 3 | 6 | 3 | 0.333 | 0.500 | 0.400 |
 | LSTM + Lean | point | 85 | 25 | 123 | 0.773 | 0.409 | 0.535 |
 
-All 50 overrides were true fault steps (false positives unchanged at 25). Lean caught all 3 voltage
-sags. The 3 current-spike faults were missed by both layers, since the Lean rules cover voltage only.
-All false alarms come from the LSTM; Lean never removes an alarm, by design.
+Event level counts a fault as caught if any alarm overlaps it; point level scores every time step.
 
+- All 50 overrides were true fault steps: false positives stayed at 25.
+- Lean caught all 3 voltage sags. Event recall went from 1 of 6 faults to 3 of 6.
+- Both layers missed the 3 current-spike faults; the Lean rules cover voltage only.
+- All false alarms come from the LSTM. Lean never removes an alarm, by design.
+
+![Battery voltage vs. mode floor, with the steps each layer flagged](results/safety_overview.png)
+
+![Close-up of Lean overrides during a voltage sag](results/safety_zoom.png)
+
+### 3. LSTM vs. Isolation Forest on NASA SMAP and MSL
+
+[N] SMAP and [N] MSL channels, [N] epochs, CPU on a TACC VM.
+
+| Spacecraft | Model | Level | TP | FP | FN | Precision | Recall | F1 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| SMAP | LSTM | event | | | | | | |
+| SMAP | Isolation Forest | event | | | | | | |
+| MSL | LSTM | event | | | | | | |
+| MSL | Isolation Forest | event | | | | | | |
+
+[One or two sentences: which model did better, and by how much.]
+
+![Example channel: telemetry, true anomaly, LSTM error and flags](results/[CHANNEL].png)
+
+### 4. Summary
+
+- [Takeaway on the LSTM vs. the baseline]
+- The Lean layer added detections without adding false alarms, and its guarantees hold for every state.
+- Limitations: simulated power data, assumed voltage floors, few NASA channels, and rules that cover voltage only.
 
 ## Assumptions and limitations
 
@@ -104,7 +142,6 @@ All false alarms come from the LSTM; Lean never removes an alarm, by design.
   floors match real hardware, or that sensor readings are correct.
 - Only safety properties are proven. Liveness (every line eventually gets a label) is not; `run_safety.py`
   uses a timeout and labels unanswered steps anomalous.
-- [Add: number of channels evaluated, CPU vs GPU, epochs.]
 
 ## Team roles
 
@@ -114,7 +151,7 @@ All false alarms come from the LSTM; Lean never removes an alarm, by design.
 
 ## Use of AI
 
-We used AI (Claude) to help us with a few debugging errors. For example, we were originally feeding the Lean parser JSON-formatted data, even though it should be in a CSV format. Additionally, it caught a missing threshold in baseline.py, and it optimized our voltage floors in order to properly exhibit the voltage sag behavior we are trying to get the AI to catch. 
+We used AI (Claude) to help us with a few debugging errors. For example, we were originally feeding the Lean parser JSON-formatted data, even though it should be in a CSV format. Additionally, it caught a missing threshold in baseline.py, and it changed the sag depths in the simulator in order to properly exhibit the voltage sag behavior we are trying to get the AI to catch. 
 Other than that, we also used AI to help us prepare for our presentation and Q&A by asking us questions directly related to our code. 
 
 The final report was written by the team without AI, as required.
