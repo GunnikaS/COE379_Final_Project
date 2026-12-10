@@ -1,4 +1,4 @@
-# Spacecraft Health Monitoring: LSTM anomaly detection with a Lean-verified safety layer
+# Spacecraft Health Monitoring: LSTM Anomaly Detection with a Lean-Verified Safety Layer
 
 COE 379L final project · Mahati Kannedari and Gunnika Singh
 
