@@ -152,7 +152,7 @@ Event level counts a fault as caught if any alarm overlaps it; point level score
 ## Use of AI
 
 We used AI (Claude) to help us with a few debugging errors. For example, we were originally feeding the Lean parser JSON-formatted data, even though it should be in a CSV format. Additionally, it caught a missing threshold in baseline.py, and it changed the sag depths in the simulator in order to properly exhibit the voltage sag behavior we are trying to get the AI to catch. 
-Other than that, we also used AI to help us prepare for our presentation and Q&A by asking us questions directly related to our code. 
+Other than that, we also used AI to help us prepare for our presentation and Q&A by asking us questions directly related to our code. Furthermore, AI used our results to make MATLAB figures for the report/README. 
 
 The final report was written by the team without AI, as required.
 
