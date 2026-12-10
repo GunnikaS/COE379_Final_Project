@@ -49,8 +49,8 @@ supplies the real voltage and operating mode the Lean rules need.
 
 ```bash
 pip install -r requirements.txt
-unzip archive.zip                         # creates data/data/{train,test}/ and labeled_anomalies.csv
-mv labeled_anomalies.csv data/data/
+python -m zipfile -e archive.zip .                     # creates data/data/{train,test}/ and labeled_anomalies.csv
+mv labeled_anomalies.csv data/
 ```
 
 Lean 4 must be on the PATH (we use the TACC student VMs). Check the proofs with `lean SafetyLayer.lean`:
