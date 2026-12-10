@@ -2,14 +2,15 @@
 
 Steps:
   1. python emit_lines.py --source sim            -> spacecraft_lines.csv (+ .debug.csv with ground truth)
-  2. lake build                                    -> .lake/build/bin/safety
-  3. python run_safety.py                          -> results/safety_summary.csv, results/safety_steps.csv
+  2. python run_safety.py                          -> results/safety_summary.csv, results/safety_steps.csv
+     (runs `lean --run SafetyLayer.lean` by default; Lean checks every proof before main runs)
 
 Python starts the Lean program as a subprocess, sends every line on stdin and reads one label per
 line from stdout. If Lean crashes, times out, or returns the wrong number of lines, every step it
 did not answer is labeled anomalous (fail closed). Each answer is read back as a FinalDecision.
 """
 import argparse
+import shlex
 import subprocess
 from pathlib import Path
 
@@ -21,24 +22,25 @@ from schemas import FinalDecision
 from thresholding import flags_to_sequences
 
 
-def run_lean(lean_bin, lines, timeout_s):
+def run_lean(lean_cmd, lines, timeout_s):
     """Returns one label per input line. Anything Lean did not answer cleanly is 'anomalous'."""
     labels = ["anomalous"] * len(lines)
     try:
-        proc = subprocess.run([lean_bin], input="\n".join(lines) + "\n", capture_output=True,
+        proc = subprocess.run(shlex.split(lean_cmd), input="\n".join(lines) + "\n", capture_output=True,
                               text=True, timeout=timeout_s)
     except (subprocess.TimeoutExpired, FileNotFoundError, OSError) as e:
         print(f"Lean did not run ({type(e).__name__}): every step is labeled anomalous")
         return labels, 0
-    out = [l.strip() for l in proc.stdout.splitlines() if l.strip()]
+    # keep only label lines; the #eval checks in SafetyLayer.lean also print (as Label.normal etc.)
+    out = [l.strip() for l in proc.stdout.splitlines() if l.strip() in ("normal", "anomalous")]
+    if proc.returncode != 0:
+        print(proc.stderr[-2000:] or proc.stdout[-2000:])
     if proc.returncode != 0 or len(out) != len(lines):
         print(f"Lean exit code {proc.returncode}, {len(out)} labels for {len(lines)} lines: "
               "unanswered steps are labeled anomalous")
     n_ok = 0
-    for i, lab in enumerate(out[:len(lines)]):
-        if lab in ("normal", "anomalous"):
-            labels[i] = lab
-            n_ok += 1
+    if proc.returncode == 0 and len(out) == len(lines):
+        labels, n_ok = out, len(out)
     return labels, n_ok
 
 
@@ -51,8 +53,8 @@ def score(truth, flags):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--lines", default="spacecraft_lines.csv")
-    ap.add_argument("--lean-bin", default=".lake/build/bin/safety")
-    ap.add_argument("--timeout", type=float, default=60.0)
+    ap.add_argument("--lean-cmd", default="lean --run SafetyLayer.lean")
+    ap.add_argument("--timeout", type=float, default=300.0)
     ap.add_argument("--out", default="results")
     args = ap.parse_args()
 
@@ -62,7 +64,7 @@ def main():
     debug = pd.read_csv(args.lines + ".debug.csv")          # ground truth fault column
     assert len(debug) == len(lines), "lines file and debug file have different lengths"
 
-    final, n_ok = run_lean(args.lean_bin, lines, args.timeout)
+    final, n_ok = run_lean(args.lean_cmd, lines, args.timeout)
     decisions = [FinalDecision(step=int(s), ml_label=m, final_label=f)
                  for s, m, f in zip(debug["t"], debug["ml_label"], final)]
 
