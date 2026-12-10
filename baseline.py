@@ -1,4 +1,5 @@
 """Isolation Forest baseline on simple rolling window features of the telemetry channel."""
+
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import IsolationForest
@@ -28,7 +29,7 @@ class IsolationForestDetector:
         return raw
 
     def fit(self, train):
-        F = self._features(train)[self.w - 1:]  # skip partial windows at the start
+        F = self._features(train)[self.w - 1 :]  # skip partial windows at the start
         self.iso.fit(F)
         # threshold comes from the anomaly free training data, so it never sees test labels
         train_scores = self._smooth(self._raw_scores(train))

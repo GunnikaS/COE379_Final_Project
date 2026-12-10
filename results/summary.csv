@@ -1,0 +1,9 @@
+group,model,level,tp,fp,fn,precision,recall,f1
+all,lstm,event,1,0,0,1.0,1.0,1.0
+all,lstm,point,4,0,81,1.0,0.047,0.09
+all,iforest,event,0,0,1,0.0,0.0,0.0
+all,iforest,point,0,0,85,0.0,0.0,0.0
+SMAP,lstm,event,1,0,0,1.0,1.0,1.0
+SMAP,lstm,point,4,0,81,1.0,0.047,0.09
+SMAP,iforest,event,0,0,1,0.0,0.0,0.0
+SMAP,iforest,point,0,0,85,0.0,0.0,0.0

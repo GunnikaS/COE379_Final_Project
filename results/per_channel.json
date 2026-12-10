@@ -1,0 +1,27 @@
+[
+ {
+  "chan_id": "A-1",
+  "spacecraft": "SMAP",
+  "n_true_events": 1,
+  "lstm_ev": [
+   1,
+   0,
+   0
+  ],
+  "lstm_pt": [
+   4,
+   0,
+   81
+  ],
+  "iforest_ev": [
+   0,
+   0,
+   1
+  ],
+  "iforest_pt": [
+   0,
+   0,
+   85
+  ]
+ }
+]
