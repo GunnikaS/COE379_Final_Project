@@ -1,4 +1,4 @@
-# Spacecraft Health Monitoring: LSTM Anomaly Detection with a Lean-Verified Safety Layer
+# Spacecraft Health Monitoring: LSTM anomaly detection with a Lean-verified safety layer
 
 COE 379L final project · Mahati Kannedari and Gunnika Singh
 
@@ -42,7 +42,6 @@ supplies the real voltage and operating mode the Lean rules need.
 | `handoff.py` | Validates every record with Pydantic and writes the lines file |
 | `emit_lines.py` | Runs the LSTM on simulated EPS data and writes one CSV line per time step |
 | `SafetyLayer.lean` | Lean state model, classifier, theorems, CSV parser and stdin/stdout program |
-| `lakefile.lean`, `lean-toolchain` | Build the Lean program with `lake build` |
 | `run_safety.py` | Runs the compiled Lean program on the lines file; scores ML only vs ML + Lean |
 | `results/` | Output CSV / JSON files |
 
@@ -54,8 +53,8 @@ unzip archive.zip                         # creates data/data/{train,test}/ and 
 mv labeled_anomalies.csv data/data/
 ```
 
-Lean: install [elan](https://github.com/leanprover/elan), then `lake build` in the repo root.
-The executable is `.lake/build/bin/safety`.
+Lean 4 must be on the PATH (we use the TACC student VMs). Check the proofs with `lean SafetyLayer.lean`:
+no errors means every theorem is accepted, and the `#eval` checks print normal, anomalous, normal, anomalous.
 
 ## How to run
 
@@ -70,8 +69,7 @@ python run_eval.py --data-dir data/data --spacecraft MSL  --max-channels 5 --epo
 
 ```bash
 python emit_lines.py --source sim          # writes spacecraft_lines.csv and spacecraft_lines.csv.debug.csv
-lake build                                 # compiles SafetyLayer.lean and checks every proof
-python run_safety.py                       # writes results/safety_summary.csv and results/safety_steps.csv
+python run_safety.py                       # runs `lean --run SafetyLayer.lean`, writes results/safety_*.csv
 ```
 
 Line format sent to Lean: `step,mode,voltage_mv,current_ma,temp_dc,ml_label`, for example
@@ -101,7 +99,7 @@ Line format sent to Lean: `step,mode,voltage_mv,current_ma,temp_dc,ml_label`, fo
 
 [Complete this section; the course requires it.] Claude (Anthropic) was used as follows:
 
-- Drafted `SafetyLayer.lean`, `schemas.py`, `run_safety.py`, `lakefile.lean` and this README.
+- Drafted `SafetyLayer.lean`, `schemas.py`, `run_safety.py` and this README.
 - Fixed `baseline.py` (missing threshold, stray character, warm-up windows).
 - Changed `eps_sim.py` (deeper voltage sags) and `emit_lines.py` (CSV default to match the Lean parser).
 - Helped make the presentation slides and a study guide.
