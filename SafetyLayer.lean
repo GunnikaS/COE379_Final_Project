@@ -1,5 +1,5 @@
--- Safety layer matching the code shown on the slides.
--- Not compiled yet: run `lean SafetyLayer.lean` (or `lake build`) before presenting.
+-- Spacecraft safety layer: state model, verified classifier, theorems, CSV parser, stdin/stdout program.
+-- Check every proof with `lean SafetyLayer.lean`; run it with `lean --run SafetyLayer.lean`.
 
 inductive Mode
   | safe | nominal | payload | eclipse
@@ -55,6 +55,12 @@ theorem classify_correct (s : State) :
   unfold classify SafeState
   cases h : s.mlLabel <;> simp
 
+-- Removes every whitespace character (spaces, tabs, the newline from getLine).
+-- Our fields never contain spaces, so this is safe. Newer Lean versions dropped
+-- the old string trim function, so we use our own.
+def clean (s : String) : String :=
+  s.foldl (fun acc c => if c.isWhitespace then acc else acc.push c) ""
+
 -- Parsing one line: "step,mode,voltage_mV,current_mA,temp_dC,mlLabel"
 def parseMode : String → Except String Mode
   | "safe"    => .ok .safe
@@ -69,23 +75,23 @@ def parseLabel : String → Except String Label
   | l           => .error s!"unknown label: {l}"
 
 def parseNat (f : String) : Except String Nat :=
-  match f.trim.toNat? with
+  match (clean f).toNat? with
   | some n => .ok n
   | none   => .error s!"bad number: {f}"
 
 def parseInt (f : String) : Except String Int :=
-  match f.trim.toInt? with
+  match (clean f).toInt? with
   | some n => .ok n
   | none   => .error s!"bad number: {f}"
 
 def parseLine (line : String) : Except String State :=
-  match line.trim.splitOn "," with
+  match (clean line).splitOn "," with
   | [_step, m, v, c, t, l] => do
-      let mode ← parseMode m.trim
+      let mode ← parseMode (clean m)
       let voltage ← parseNat v
       let current ← parseNat c
       let temp ← parseInt t
-      let mlLabel ← parseLabel l.trim
+      let mlLabel ← parseLabel (clean l)
       return { mode, voltage, current, temp, mlLabel }
   | _ => .error "wrong number of fields"
 
