@@ -77,7 +77,24 @@ Line format sent to Lean: `step,mode,voltage_mv,current_ma,temp_dc,ml_label`, fo
 
 ## Results
 
-[Fill in after the final runs. Copy the numbers from `results/summary.csv` and `results/safety_summary.csv`, and state how many channels and epochs were used.]
+## Results
+
+### Safety layer on simulated EPS data
+
+Simulated run: seed 1, 5,700 steps (10 s each), 6 injected faults (3 voltage sags, 3 current spikes).
+Lean answered all 5,700 lines and overrode the ML label on 50 steps.
+
+| System | Level | TP | FP | FN | Precision | Recall | F1 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| LSTM only | event | 1 | 6 | 5 | 0.143 | 0.167 | 0.154 |
+| LSTM only | point | 35 | 25 | 173 | 0.583 | 0.168 | 0.261 |
+| LSTM + Lean | event | 3 | 6 | 3 | 0.333 | 0.500 | 0.400 |
+| LSTM + Lean | point | 85 | 25 | 123 | 0.773 | 0.409 | 0.535 |
+
+All 50 overrides were true fault steps (false positives unchanged at 25). Lean caught all 3 voltage
+sags. The 3 current-spike faults were missed by both layers, since the Lean rules cover voltage only.
+All false alarms come from the LSTM; Lean never removes an alarm, by design.
+
 
 ## Assumptions and limitations
 
@@ -97,8 +114,8 @@ Line format sent to Lean: `step,mode,voltage_mv,current_ma,temp_dc,ml_label`, fo
 
 ## Use of AI
 
-We used AI (Claude) to help us with a few debugging errors. For example, we were originally feeding the Lean parser JSON-formatted data, even though it should be in a CSV format. Additionally, it caught a missing threshold in baseline.py. 
-Other than that, we used AI to help us prepare for our presentation and Q&A. 
+We used AI (Claude) to help us with a few debugging errors. For example, we were originally feeding the Lean parser JSON-formatted data, even though it should be in a CSV format. Additionally, it caught a missing threshold in baseline.py, and it optimized our voltage floors in order to properly exhibit the voltage sag behavior we are trying to get the AI to catch. 
+Other than that, we also used AI to help us prepare for our presentation and Q&A by asking us questions directly related to our code. 
 
 The final report was written by the team without AI, as required.
 
