@@ -64,7 +64,7 @@ def simulate_eps(n_steps, dt_s=10, seed=0, faults=True, n_faults=6):
             e = min(s + dur, n_steps)
 
             if k % 2 == 0:
-                depth = rng.uniform(700, 1200)
+                depth = rng.uniform(1500, 2200)   # deep enough to cross the mode floors in Lean
                 ramp = np.minimum(1.0, np.arange(e - s) / 5)
                 voltage[s:e] -= depth * ramp
             else:

@@ -1,8 +1,7 @@
 """Writes the one line per time step file that the compiled Lean program reads (see handoff.py).
 
-Default format is JSON Lines, one object per line:
-    {"step":412,"mode":"payload","voltage_mv":7385,"current_ma":905,"temp_dc":251,"ml_label":"normal"}
-Use --format csv for the older form:  412,payload,7385,905,251,normal
+Default format is CSV, the form the Lean parser reads:  412,payload,7385,905,251,normal
+Use --format jsonl for JSON Lines (for inspection only; Lean does not parse it).
 
 mode      one of safe, nominal, payload, eclipse
 temp_dc   temperature in tenths of a degree C (keeps Lean parsing to integers)
@@ -49,8 +48,8 @@ def main():
     ap.add_argument("--data-dir", default="data")
     ap.add_argument("--chan-id", default="P-1")
     ap.add_argument("--epochs", type=int, default=20)
-    ap.add_argument("--format", choices=["jsonl", "csv"], default="jsonl")
-    ap.add_argument("--out", default="spacecraft_lines.jsonl")
+    ap.add_argument("--format", choices=["jsonl", "csv"], default="csv")   # Lean parseLine reads CSV
+    ap.add_argument("--out", default="spacecraft_lines.csv")
     args = ap.parse_args()
 
     train_df = simulate_eps(11400, seed=0, faults=False)   # about 20 orbits, no faults
